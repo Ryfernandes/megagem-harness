@@ -1,6 +1,7 @@
 """Public bot names for the CLI; add imports and __all__ entries for new bots."""
 
 from bot_definitions.market_reader import MarketReader
+from bot_definitions.micah_bot import MicahBot
 from bot_definitions.small_bid_bot import SmallBidBot
 
-__all__ = ["MarketReader", "SmallBidBot"]
+__all__ = ["MarketReader", "MicahBot", "SmallBidBot"]
