@@ -1,12 +1,4 @@
-"""Bots the CLI can load by name.
-
-This submission enters one tournament bot: UltimateBot. It calls MicahBot,
-GemLedgerBot, GemLedgerReserveBot, and GemLedgerA5Bot. Those classes stay in
-bot_definitions so UltimateBot can use them. They are not separate entries.
-
-SmallBidBot is the example that came with the harness. It is not a
-tournament entry.
-"""
+"""Public bot names for the CLI; add imports and __all__ entries for new bots."""
 
 from bot_definitions.market_reader import MarketReader
 from bot_definitions.small_bid_bot import SmallBidBot
