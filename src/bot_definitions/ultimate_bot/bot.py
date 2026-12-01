@@ -105,6 +105,7 @@ class UltimateBot(Bot):
             self.delegate = DELEGATE_CLASSES[name]()
             self.delegate_name = name
             self.needs_start = True
+        self.delegate.timeout_seconds = self.timeout_seconds
         if self.needs_start:
             # The first callback is the first point where chart and table size
             # are known, so the delegate's game reset happens here.

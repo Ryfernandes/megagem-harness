@@ -1,4 +1,4 @@
-"""Unit tests for MicahBot Milestone 3 bid choice."""
+"""Tests for MicahBot bid choice and UltimateBot delegation."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
+from bot_definitions.ultimate_bot import UltimateBot  # noqa: E402
 from bot_definitions.ultimate_bot.micah_bid_model import (  # noqa: E402
     OpponentBidModel,
     lot_reference_value,
@@ -167,6 +168,21 @@ class ChooseBidM3Tests(unittest.TestCase):
                 os.environ.pop(key, None)
             else:
                 os.environ[key] = previous
+
+
+class UltimateBotTimeoutTests(unittest.TestCase):
+    def test_forwards_timeout_to_new_and_reused_specialist(self) -> None:
+        bot = UltimateBot()
+        info = make_info()
+        bot.timeout_seconds = 0.05
+
+        specialist = bot._select(info)
+        self.assertIsInstance(specialist, MicahBot)
+        self.assertEqual(specialist.timeout_seconds, 0.05)
+
+        bot.timeout_seconds = None
+        self.assertIs(bot._select(info), specialist)
+        self.assertIsNone(specialist.timeout_seconds)
 
 
 if __name__ == "__main__":
