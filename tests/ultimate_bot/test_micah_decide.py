@@ -7,21 +7,18 @@ import sys
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tests"))
-sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
-from test_micah_bot import _make_info  # noqa: E402
-
-from bot_definitions.micah_bid_model import (  # noqa: E402
+from bot_definitions.ultimate_bot.micah_bid_model import (  # noqa: E402
     OpponentBidModel,
     lot_reference_value,
     phase_is_late,
     probability_we_win,
 )
-from bot_definitions.micah_bot import MicahBot  # noqa: E402
-from bot_definitions.micah_decide import choose_bid_m3  # noqa: E402
-from bot_definitions.micah_strategy import (  # noqa: E402
+from bot_definitions.ultimate_bot.micah_bot import MicahBot  # noqa: E402
+from bot_definitions.ultimate_bot.micah_decide import choose_bid_m3  # noqa: E402
+from bot_definitions.ultimate_bot.micah_strategy import (  # noqa: E402
     choose_bid,
     legal_bid_cap,
     public_gem_expected_values,
@@ -30,6 +27,7 @@ from bots import BotInfo, PlayerInfo, RoundResult  # noqa: E402
 from constants import STANDARD_GEMS, AuctionType, GemType  # noqa: E402
 from immutable import FrozenMap  # noqa: E402
 from lib import AuctionCard  # noqa: E402
+from tests.ultimate_bot.fixtures import make_info  # noqa: E402
 
 BLUE = GemType.BLUE_CIRCLE
 
@@ -54,7 +52,7 @@ def _late_treasure_info(opponent_coins: int = 15) -> BotInfo:
     turn on) but not the final-round sampler. Chart B prices a missing color
     at 20, and the only rival has 15 coins.
     """
-    return _make_info(
+    return make_info(
         coins=50,
         hidden_gems=(),
         others=(_one_opponent(opponent_coins),),
@@ -78,7 +76,7 @@ class ChooseBidM3Tests(unittest.TestCase):
         )
         for name, card in cases:
             with self.subTest(name=name):
-                info = _make_info(current_auction=card)
+                info = make_info(current_auction=card)
                 bid = choose_bid_m3(info, OpponentBidModel())
                 self.assertIs(type(bid), int)
                 self.assertGreaterEqual(bid, 0)
@@ -161,7 +159,7 @@ class ChooseBidM3Tests(unittest.TestCase):
         os.environ[key] = "1"
         try:
             bot = MicahBot()
-            info = _make_info()
+            info = make_info()
             self.assertEqual(bot.get_bid(info), int(choose_bid(info, bot.config)))
             self.assertEqual(bot.model.observations, [])
         finally:

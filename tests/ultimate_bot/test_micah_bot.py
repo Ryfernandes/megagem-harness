@@ -11,10 +11,11 @@ from collections import Counter
 from pathlib import Path
 from random import Random
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
-from bot_definitions.micah_bot import MicahBot
-from bot_definitions.micah_strategy import (
+from bot_definitions.ultimate_bot.micah_bot import MicahBot
+from bot_definitions.ultimate_bot.micah_strategy import (
     DEFAULT_STRATEGY_CONFIG,
     StrategyConfig,
     auction_win_net_gain,
@@ -32,101 +33,14 @@ from bot_definitions.micah_strategy import (
     tie_priority_rank,
 )
 from bot_runner import BotRunner
-from bots import BotInfo, PlayerInfo, SelfInfo
+from bots import PlayerInfo
 from constants import STANDARD_GEMS, AuctionType, GemType, WildCardRequirement
-from decks import VALUE_CHARTS
 from harness import _select_winner, play_game
 from immutable import FrozenMap
 from lib import AuctionCard, MissionCard
+from tests.ultimate_bot.fixtures import CHART_BY_NAME, make_info
 
 BLUE, GREEN, PURPLE, YELLOW, PINK = STANDARD_GEMS
-CHART_BY_NAME = {chart.name: chart for chart in VALUE_CHARTS}
-
-
-def _make_info(
-    *,
-    self_id: int = 0,
-    coins: int = 20,
-    hidden_gems: tuple[GemType, ...] = (BLUE, GREEN, PURPLE),
-    self_won: dict[GemType, int] | None = None,
-    others: tuple[PlayerInfo, ...] | None = None,
-    round_number: int = 3,
-    current_auction: AuctionCard | None = AuctionCard(AuctionType.AUCTION, 1),
-    gem_deck_count: int = 10,
-    unknown_gems: dict[GemType, int] | None = None,
-    auction_gems: tuple[GemType, ...] = (BLUE, YELLOW),
-    value_display: dict[GemType, int] | None = None,
-    previous_winner_id: int | None = 1,
-    chart_name: str = "A",
-    available_missions: tuple[MissionCard, ...] = (),
-    auction_cards_remaining: dict[AuctionCard, int] | None = None,
-) -> BotInfo:
-    if others is None:
-        others = (
-            PlayerInfo(
-                id=1,
-                coins=18,
-                hidden_gem_count=3,
-                revealed_gems=(),
-                won_gems=FrozenMap({g: 0 for g in STANDARD_GEMS}),
-                auction_cards=(),
-                mission_cards=(),
-                invested_coins=0,
-            ),
-            PlayerInfo(
-                id=2,
-                coins=15,
-                hidden_gem_count=3,
-                revealed_gems=(),
-                won_gems=FrozenMap({g: 0 for g in STANDARD_GEMS}),
-                auction_cards=(),
-                mission_cards=(),
-                invested_coins=0,
-            ),
-        )
-    won_full = {g: 0 for g in STANDARD_GEMS}
-    if self_won:
-        won_full.update(self_won)
-    unknown_full = {g: 3 for g in STANDARD_GEMS}
-    if unknown_gems is not None:
-        unknown_full = {g: unknown_gems.get(g, 0) for g in STANDARD_GEMS}
-    disp_full = {g: 0 for g in STANDARD_GEMS}
-    if value_display is not None:
-        disp_full = {g: value_display.get(g, 0) for g in STANDARD_GEMS}
-    if auction_cards_remaining is None:
-        auction_cards_remaining = {
-            AuctionCard(AuctionType.AUCTION, 1): 6,
-            AuctionCard(AuctionType.AUCTION, 2): 2,
-            AuctionCard(AuctionType.INVEST, 10): 1,
-            AuctionCard(AuctionType.LOAN, 20): 1,
-        }
-    return BotInfo(
-        self_player=SelfInfo(
-            id=self_id,
-            coins=coins,
-            hidden_gem_count=len(hidden_gems),
-            revealed_gems=(),
-            won_gems=FrozenMap(won_full),
-            auction_cards=(),
-            mission_cards=(),
-            invested_coins=0,
-            hidden_gems=hidden_gems,
-        ),
-        other_players=others,
-        num_players=1 + len(others),
-        round_number=round_number,
-        current_auction=current_auction,
-        gem_deck_count=gem_deck_count,
-        gems_remaining=gem_deck_count + len(auction_gems),
-        unknown_gems=FrozenMap(unknown_full),
-        auction_gems=auction_gems,
-        value_display=FrozenMap(disp_full),
-        previous_winner_id=previous_winner_id,
-        value_chart=CHART_BY_NAME[chart_name],
-        available_missions=available_missions,
-        auction_deck_count=sum(auction_cards_remaining.values()),
-        auction_cards_remaining=FrozenMap(auction_cards_remaining),
-    )
 
 
 class HypergeomAndValuesTests(unittest.TestCase):
@@ -149,7 +63,7 @@ class HypergeomAndValuesTests(unittest.TestCase):
 
     def test_chart_b_d_e_and_count_six_behavior(self) -> None:
         for chart_name in ("A", "B", "C", "D", "E"):
-            info = _make_info(
+            info = make_info(
                 chart_name=chart_name,
                 hidden_gems=(BLUE, BLUE),
                 value_display={BLUE: 4},
@@ -221,7 +135,7 @@ class TieAndMissionTests(unittest.TestCase):
 
 class SupplyAndRevealTests(unittest.TestCase):
     def test_expected_future_supply_formula_and_zero_safe(self) -> None:
-        info = _make_info(
+        info = make_info(
             auction_gems=(BLUE, GREEN),
             gem_deck_count=6,
             unknown_gems={BLUE: 2, GREEN: 4, PURPLE: 0},
@@ -230,7 +144,7 @@ class SupplyAndRevealTests(unittest.TestCase):
         self.assertAlmostEqual(expected_future_supply(info, GREEN), 1.0 + 4.0)
         self.assertEqual(expected_future_supply(info, PURPLE), 0.0)
 
-        zero_info = _make_info(
+        zero_info = make_info(
             auction_gems=(),
             gem_deck_count=0,
             unknown_gems={g: 0 for g in STANDARD_GEMS},
@@ -239,7 +153,7 @@ class SupplyAndRevealTests(unittest.TestCase):
 
     def test_reveal_prefers_sold_out_and_chart_direction(self) -> None:
         # Sold-out PINK must beat high-supply BLUE on Chart A.
-        info_sold = _make_info(
+        info_sold = make_info(
             chart_name="A",
             hidden_gems=(BLUE, PINK),
             auction_gems=(BLUE, BLUE),
@@ -250,15 +164,15 @@ class SupplyAndRevealTests(unittest.TestCase):
         self.assertEqual(choose_reveal_index(info_sold), 1)
 
         # Verify public_value_shift signs on A/C vs B/D vs E.
-        info_a = _make_info(chart_name="A", value_display={BLUE: 1})
-        info_b = _make_info(chart_name="B", value_display={BLUE: 1})
-        info_e_low = _make_info(
+        info_a = make_info(chart_name="A", value_display={BLUE: 1})
+        info_b = make_info(chart_name="B", value_display={BLUE: 1})
+        info_e_low = make_info(
             chart_name="E",
             value_display={BLUE: 0},
             hidden_gems=(GREEN,),
             unknown_gems={BLUE: 2, GREEN: 4, PURPLE: 4, YELLOW: 4, PINK: 4},
         )
-        info_e_high = _make_info(
+        info_e_high = make_info(
             chart_name="E",
             value_display={BLUE: 3},
             hidden_gems=(BLUE,),
@@ -274,7 +188,7 @@ class FinanceAndDecisionTests(unittest.TestCase):
     def test_investment_and_loan_accounting(self) -> None:
         # Investment: cost is only lost liquidity + tie penalty, NOT (1 + k) * c.
         invest = AuctionCard(AuctionType.INVEST, 10)
-        info_rich = _make_info(
+        info_rich = make_info(
             coins=35,
             current_auction=invest,
             gem_deck_count=4,
@@ -290,7 +204,7 @@ class FinanceAndDecisionTests(unittest.TestCase):
 
         # Low-cash conservation: with only 12 coins before final rounds,
         # marginal liquidity cost is higher than when holding 35 coins.
-        info_tight = _make_info(
+        info_tight = make_info(
             coins=12,
             current_auction=invest,
             gem_deck_count=4,
@@ -309,7 +223,7 @@ class FinanceAndDecisionTests(unittest.TestCase):
         # Loan: never bid >= L.
         loan = AuctionCard(AuctionType.LOAN, 20)
         for coins in (0, 2, 10, 30):
-            info_loan = _make_info(coins=coins, current_auction=loan)
+            info_loan = make_info(coins=coins, current_auction=loan)
             bid = choose_bid(info_loan, DEFAULT_STRATEGY_CONFIG)
             self.assertIs(type(bid), int)
             self.assertGreaterEqual(bid, 0)
@@ -338,7 +252,7 @@ class FinanceAndDecisionTests(unittest.TestCase):
                     AuctionCard(AuctionType.INVEST, 10),
                     AuctionCard(AuctionType.LOAN, 20),
                 ):
-                    info = _make_info(
+                    info = make_info(
                         coins=10,
                         others=others,
                         chart_name=chart_name,

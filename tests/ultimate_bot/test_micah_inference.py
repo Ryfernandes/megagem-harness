@@ -8,16 +8,18 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
-from bot_definitions.micah_inference import (  # noqa: E402
+from bot_definitions.ultimate_bot.micah_inference import (  # noqa: E402
     InferenceSnapshot,
     OpponentHandBeliefs,
     build_inference_snapshot,
     hand_tuples,
     tuple_prior_weight,
 )
-from bot_definitions.micah_strategy import gem_expected_values  # noqa: E402
+from bot_definitions.ultimate_bot.micah_strategy import (
+    gem_expected_values,  # noqa: E402
+)
 from bots import BotInfo, PlayerInfo, SelfInfo  # noqa: E402
 from constants import STANDARD_GEMS, AuctionType, GemType  # noqa: E402
 from decks import VALUE_CHARTS  # noqa: E402

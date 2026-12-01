@@ -6,11 +6,12 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
-from bot_definitions.gem_ledger_a5_bot import GemLedgerA5Bot
-from bot_definitions.gem_ledger_bot import GemLedgerBot
-from bot_definitions.gem_ledger_pricing import (
+from bot_definitions.ultimate_bot.gem_ledger_a5_bot import GemLedgerA5Bot
+from bot_definitions.ultimate_bot.gem_ledger_bot import GemLedgerBot
+from bot_definitions.ultimate_bot.gem_ledger_pricing import (
     AuctionTerms,
     build_market_context,
     evaluate_auction_terms,
@@ -19,7 +20,7 @@ from bots import PlayerInfo
 from constants import STANDARD_GEMS, AuctionType
 from immutable import FrozenMap
 from lib import AuctionCard
-from tests.test_micah_bot import _make_info
+from tests.ultimate_bot.fixtures import make_info
 
 
 def _others(count: int) -> tuple[PlayerInfo, ...]:
@@ -39,7 +40,7 @@ def _others(count: int) -> tuple[PlayerInfo, ...]:
 
 
 def _info(chart_name: str, players: int, card: AuctionCard, coins: int = 20):
-    return _make_info(
+    return make_info(
         chart_name=chart_name,
         current_auction=card,
         coins=coins,

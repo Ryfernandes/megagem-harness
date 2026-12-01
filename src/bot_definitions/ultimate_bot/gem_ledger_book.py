@@ -6,10 +6,11 @@ import os
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
-from bot_definitions.gem_ledger_pricing import AuctionTerms
 from bots import BotInfo, PlayerInfo
 from constants import AuctionType
 from lib import AuctionCard
+
+from .gem_ledger_pricing import AuctionTerms
 
 
 @dataclass(frozen=True)

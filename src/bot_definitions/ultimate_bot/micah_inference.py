@@ -8,7 +8,11 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
 
-from bot_definitions.micah_strategy import (
+from bots import BotInfo
+from constants import STANDARD_GEMS, AuctionType, GemType
+from lib import MissionCard
+
+from .micah_strategy import (
     DEFAULT_STRATEGY_CONFIG,
     StrategyConfig,
     estimate_rounds_left_after,
@@ -19,9 +23,6 @@ from bot_definitions.micah_strategy import (
     mission_progress_value,
     public_value_shift,
 )
-from bots import BotInfo
-from constants import STANDARD_GEMS, AuctionType, GemType
-from lib import MissionCard
 
 HandTuple = tuple[int, int, int, int, int]
 

@@ -25,9 +25,10 @@ import os
 from collections.abc import Mapping
 from dataclasses import replace
 
-from bot_definitions.gem_ledger_bot import GemLedgerBot
-from bot_definitions.gem_ledger_pricing import PricingConfig
 from bots import BotInfo
+
+from .gem_ledger_bot import GemLedgerBot
+from .gem_ledger_pricing import PricingConfig
 
 
 def _env_float(name: str, default: float) -> float:

@@ -1,4 +1,4 @@
-"""Public bot names for the CLI; add imports and __all__ entries for new bots."""
+"""Expose the public CLI names from each bot's package."""
 
 from bot_definitions.market_reader import MarketReader
 from bot_definitions.small_bid_bot import SmallBidBot

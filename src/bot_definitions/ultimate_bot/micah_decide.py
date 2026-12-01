@@ -12,21 +12,25 @@ import random
 import time
 from collections.abc import Mapping
 
-from bot_definitions.micah_bid_model import (
+from bots import BotInfo
+from constants import AuctionType, GemType
+from lib import AuctionCard
+
+from .micah_bid_model import (
     OpponentBidModel,
     lot_reference_value,
     phase_is_late,
     probability_we_win,
 )
-from bot_definitions.micah_endgame import denial_value, endgame_first_place_probs
-from bot_definitions.micah_inference import OpponentHandBeliefs
-from bot_definitions.micah_rollout import (
+from .micah_endgame import denial_value, endgame_first_place_probs
+from .micah_inference import OpponentHandBeliefs
+from .micah_rollout import (
     compute_rollout_deadline,
     evaluate_candidates_rollout,
     select_rollout_candidates,
     should_run_rollout,
 )
-from bot_definitions.micah_strategy import (
+from .micah_strategy import (
     DEFAULT_STRATEGY_CONFIG,
     StrategyConfig,
     auction_win_net_gain,
@@ -40,9 +44,6 @@ from bot_definitions.micah_strategy import (
     public_gem_expected_values,
     tie_order_penalty,
 )
-from bots import BotInfo
-from constants import AuctionType, GemType
-from lib import AuctionCard
 
 # Hidden-hand draws used on the terminal treasure auction.
 _ENDGAME_SAMPLES = 48

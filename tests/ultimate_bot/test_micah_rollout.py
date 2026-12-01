@@ -10,15 +10,16 @@ from collections import Counter
 from pathlib import Path
 from random import Random
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from bot_definitions.micah_bid_model import OpponentBidModel  # noqa: E402
-from bot_definitions.micah_inference import (  # noqa: E402
+from bot_definitions.ultimate_bot import micah_rollout  # noqa: E402
+from bot_definitions.ultimate_bot.micah_bid_model import OpponentBidModel  # noqa: E402
+from bot_definitions.ultimate_bot.micah_inference import (  # noqa: E402
     OpponentHandBeliefs,
     build_inference_snapshot,
 )
-from bot_definitions.micah_rollout import (  # noqa: E402
+from bot_definitions.ultimate_bot.micah_rollout import (  # noqa: E402
     choose_rollout_winner,
     compute_rollout_deadline,
     evaluate_candidates_rollout,
@@ -132,7 +133,7 @@ def _make_info(
 
 class MicahRolloutTests(unittest.TestCase):
     def test_no_forbidden_imports(self) -> None:
-        rollout_path = ROOT / "src" / "bot_definitions" / "micah_rollout.py"
+        rollout_path = Path(micah_rollout.__file__)
         tree = ast.parse(rollout_path.read_text(encoding="utf-8"))
         imported: set[str] = set()
         for node in ast.walk(tree):
@@ -468,8 +469,11 @@ class MicahRolloutTests(unittest.TestCase):
         self.assertAlmostEqual(res_b.stats[6][2], -1.0, places=6)
 
     def test_rollout_pop_reveal_respects_config_leak_penalty(self) -> None:
-        from bot_definitions.micah_rollout import _pop_reveal_gem, _SimPlayer
-        from bot_definitions.micah_strategy import StrategyConfig
+        from bot_definitions.ultimate_bot.micah_rollout import (
+            _pop_reveal_gem,
+            _SimPlayer,
+        )
+        from bot_definitions.ultimate_bot.micah_strategy import StrategyConfig
 
         # Choose between BLUE (gi=0, sup=1, shift>0) and GREEN (gi=1, sup=2, shift=0).
         # With coins=20 vs opp=10, self wants BLUE cheaper (negative directional),

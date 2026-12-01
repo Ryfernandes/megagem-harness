@@ -9,19 +9,6 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from random import Random
 
-from bot_definitions.micah_bid_model import OpponentBidModel, covering_bid
-from bot_definitions.micah_endgame import sample_opponent_hidden_hands
-from bot_definitions.micah_inference import OpponentHandBeliefs
-from bot_definitions.micah_strategy import (
-    DEFAULT_STRATEGY_CONFIG,
-    StrategyConfig,
-    beats_on_tie,
-    expected_chart_value,
-    future_coin_value,
-    legal_bid_cap,
-    public_value_shift_from_counts,
-    tie_order_penalty,
-)
 from bots import BotInfo, PlayerInfo
 from constants import (
     GEMS_ON_AUCTION,
@@ -31,6 +18,20 @@ from constants import (
     WildCardRequirement,
 )
 from lib import AuctionCard, MissionCard
+
+from .micah_bid_model import OpponentBidModel, covering_bid
+from .micah_endgame import sample_opponent_hidden_hands
+from .micah_inference import OpponentHandBeliefs
+from .micah_strategy import (
+    DEFAULT_STRATEGY_CONFIG,
+    StrategyConfig,
+    beats_on_tie,
+    expected_chart_value,
+    future_coin_value,
+    legal_bid_cap,
+    public_value_shift_from_counts,
+    tie_order_penalty,
+)
 
 _GEM_TO_IDX: dict[GemType, int] = {gem: idx for idx, gem in enumerate(STANDARD_GEMS)}
 

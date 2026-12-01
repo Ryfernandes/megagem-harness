@@ -7,9 +7,9 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
-from bot_definitions.micah_bid_model import (  # noqa: E402
+from bot_definitions.ultimate_bot.micah_bid_model import (  # noqa: E402
     AUCTION_CODE,
     INVEST_CODE,
     LOAN_CODE,
@@ -22,7 +22,7 @@ from bot_definitions.micah_bid_model import (  # noqa: E402
     probability_we_win,
     winner_probabilities,
 )
-from bot_definitions.micah_strategy import (  # noqa: E402
+from bot_definitions.ultimate_bot.micah_strategy import (  # noqa: E402
     beats_on_tie,
     estimate_rounds_left_after,
     tie_priority_rank,

@@ -11,22 +11,23 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
-from bot_definitions.gem_ledger_bot import GemLedgerBot
-from bot_definitions.gem_ledger_pricing import (
+from bot_definitions.ultimate_bot.gem_ledger_bot import GemLedgerBot
+from bot_definitions.ultimate_bot.gem_ledger_pricing import (
     AuctionTerms,
     build_market_context,
     evaluate_auction_terms,
 )
-from bot_definitions.gem_ledger_reserve_bot import GemLedgerReserveBot
+from bot_definitions.ultimate_bot.gem_ledger_reserve_bot import GemLedgerReserveBot
 from constants import AuctionType
 from lib import AuctionCard
-from tests.test_micah_bot import _make_info
+from tests.ultimate_bot.fixtures import make_info
 
 
 def _terms(bot: GemLedgerBot, chart_name: str, card: AuctionCard) -> AuctionTerms:
-    info = _make_info(chart_name=chart_name, current_auction=card, coins=20)
+    info = make_info(chart_name=chart_name, current_auction=card, coins=20)
     if isinstance(bot, GemLedgerReserveBot):
         bot.pricing = bot._pricing_for(info)
     market = build_market_context(info)
@@ -42,7 +43,7 @@ class ReservePricingTests(unittest.TestCase):
         card = AuctionCard(AuctionType.INVEST, 10)
         bot = GemLedgerReserveBot()
         for chart_name in ("A", "B", "C"):
-            info = _make_info(chart_name=chart_name, current_auction=card)
+            info = make_info(chart_name=chart_name, current_auction=card)
             pricing = bot._pricing_for(info)
             ledger = GemLedgerBot().pricing
             self.assertEqual(pricing.max_coin_value, ledger.max_coin_value)
@@ -54,7 +55,7 @@ class ReservePricingTests(unittest.TestCase):
             )
         for chart_name in ("D", "E"):
             pricing = bot._pricing_for(
-                _make_info(chart_name=chart_name, current_auction=card)
+                make_info(chart_name=chart_name, current_auction=card)
             )
             self.assertEqual(pricing.max_coin_value, bot.STEEP_MAX_COIN_VALUE)
             self.assertEqual(pricing.coin_scarcity_gain, bot.STEEP_SCARCITY_GAIN)
@@ -72,7 +73,7 @@ class ReservePricingTests(unittest.TestCase):
                 AuctionCard(AuctionType.INVEST, 10),
                 AuctionCard(AuctionType.LOAN, 10),
             ):
-                info = _make_info(chart_name=chart_name, current_auction=card, coins=12)
+                info = make_info(chart_name=chart_name, current_auction=card, coins=12)
                 bid = bot.get_bid(info)
                 self.assertIsInstance(bid, int)
                 budget = 12 + (card.value if card.type is AuctionType.LOAN else 0)

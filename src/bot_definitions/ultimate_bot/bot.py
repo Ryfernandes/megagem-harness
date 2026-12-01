@@ -37,11 +37,12 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from bot_definitions.gem_ledger_a5_bot import GemLedgerA5Bot
-from bot_definitions.gem_ledger_bot import GemLedgerBot
-from bot_definitions.gem_ledger_reserve_bot import GemLedgerReserveBot
-from bot_definitions.micah_bot import MicahBot
 from bots import Bot, BotInfo, GameSummary, RoundResult
+
+from .gem_ledger_a5_bot import GemLedgerA5Bot
+from .gem_ledger_bot import GemLedgerBot
+from .gem_ledger_reserve_bot import GemLedgerReserveBot
+from .micah_bot import MicahBot
 
 MICAH = "micah"
 LEDGER = "ledger"

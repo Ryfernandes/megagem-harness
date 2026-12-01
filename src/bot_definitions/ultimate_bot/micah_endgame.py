@@ -10,8 +10,12 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping, Sequence
 from random import Random
 
-from bot_definitions.micah_bid_model import winner_probabilities
-from bot_definitions.micah_strategy import (
+from bots import BotInfo, PlayerInfo
+from constants import STANDARD_GEMS, AuctionType, GemType
+from lib import AuctionCard
+
+from .micah_bid_model import winner_probabilities
+from .micah_strategy import (
     DEFAULT_STRATEGY_CONFIG,
     StrategyConfig,
     beats_on_tie,
@@ -23,9 +27,6 @@ from bot_definitions.micah_strategy import (
     player_known_score,
     projected_terminal_scores,
 )
-from bots import BotInfo, PlayerInfo
-from constants import STANDARD_GEMS, AuctionType, GemType
-from lib import AuctionCard
 
 # Denial is off while several auctions remain. A rival counts as a contender
 # when their projected score is this close to the best score in the game.

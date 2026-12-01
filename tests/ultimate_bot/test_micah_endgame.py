@@ -8,14 +8,14 @@ from collections import Counter
 from pathlib import Path
 from random import Random
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
-from bot_definitions.micah_endgame import (
+from bot_definitions.ultimate_bot.micah_endgame import (
     denial_value,
     endgame_first_place_probs,
     sample_opponent_hidden_hands,
 )
-from bot_definitions.micah_strategy import estimate_rounds_left_after
+from bot_definitions.ultimate_bot.micah_strategy import estimate_rounds_left_after
 from bots import BotInfo, PlayerInfo, SelfInfo
 from constants import STANDARD_GEMS, AuctionType, GemType
 from decks import VALUE_CHARTS

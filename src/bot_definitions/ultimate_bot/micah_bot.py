@@ -50,26 +50,27 @@ import os
 import random
 from collections.abc import Mapping
 
-from bot_definitions.micah_bid_model import (
+from bots import Bot, BotInfo, GameSummary, RoundResult
+from constants import STANDARD_GEMS, AuctionType, GemType
+
+from .micah_bid_model import (
     OpponentBidModel,
     lot_reference_value,
     phase_is_late,
 )
-from bot_definitions.micah_decide import choose_bid_m3, pending_observation_rows
-from bot_definitions.micah_inference import (
+from .micah_decide import choose_bid_m3, pending_observation_rows
+from .micah_inference import (
     InferenceSnapshot,
     OpponentHandBeliefs,
     build_inference_snapshot,
 )
-from bot_definitions.micah_strategy import (
+from .micah_strategy import (
     DEFAULT_STRATEGY_CONFIG,
     StrategyConfig,
     choose_bid,
     choose_reveal_index,
     public_gem_expected_values,
 )
-from bots import Bot, BotInfo, GameSummary, RoundResult
-from constants import STANDARD_GEMS, AuctionType, GemType
 
 
 class MicahBot(Bot):

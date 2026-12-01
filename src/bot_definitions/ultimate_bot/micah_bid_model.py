@@ -5,7 +5,10 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping, Sequence
 
-from bot_definitions.micah_strategy import (
+from bots import BotInfo, PlayerInfo
+from constants import AuctionType, GemType
+
+from .micah_strategy import (
     DEFAULT_STRATEGY_CONFIG,
     StrategyConfig,
     beats_on_tie,
@@ -13,8 +16,6 @@ from bot_definitions.micah_strategy import (
     immediate_mission_bonus,
     tie_priority_rank,
 )
-from bots import BotInfo, PlayerInfo
-from constants import AuctionType, GemType
 
 AUCTION_CODE = 0  # AuctionType.AUCTION
 INVEST_CODE = 1

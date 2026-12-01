@@ -32,13 +32,15 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from bot_definitions.gem_ledger_book import (
+from bots import Bot, BotInfo, RoundResult
+
+from .gem_ledger_book import (
     DEFAULT_BOOK_CONFIG,
     OpponentBidBook,
     book_from_env,
     choose_optimal_bid,
 )
-from bot_definitions.gem_ledger_pricing import (
+from .gem_ledger_pricing import (
     DEFAULT_PRICING,
     PricingConfig,
     build_market_context,
@@ -46,7 +48,6 @@ from bot_definitions.gem_ledger_pricing import (
     pricing_from_env,
     select_reveal_index,
 )
-from bots import Bot, BotInfo, RoundResult
 
 
 def default_settings_environment() -> dict[str, str]:
