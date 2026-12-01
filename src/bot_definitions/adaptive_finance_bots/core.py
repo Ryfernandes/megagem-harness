@@ -417,30 +417,3 @@ class EVCore(Bot):
             if impact < best_impact:
                 best_i, best_impact = i, impact
         return best_i
-
-
-
-class ConservativeAdaptiveBot(EVCore):
-    """Full strategy with conservative pacing; flat-rate financing rules."""
-
-    use_missions = True
-    use_surplus = True
-    smart_reveal = True
-    use_pacing = True
-    use_financing = True
-    adaptive_opp = True
-    lam0 = 0.7
-    opp_prior_ratio = 0.7
-
-
-class LoanAwareAdaptiveBot(ConservativeAdaptiveBot):
-    """Adds liquidity-priced loans: pay for coins exactly when scarce."""
-
-    loan_v2 = True
-
-
-class FinanceAwareAdaptiveBot(ConservativeAdaptiveBot):
-    """Adds shadow-priced investment lock-in on top of liquidity loans."""
-
-    invest_v2 = True
-    loan_v2 = True
